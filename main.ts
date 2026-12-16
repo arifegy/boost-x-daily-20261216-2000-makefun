@@ -79,6 +79,38 @@ if (!postTexts.includes(FLOOR_POST_ID)) {
   fail(`POST_TEXTS.md is missing the floor post ID: ${FLOOR_POST_ID}`);
 }
 
+// Each published post text must carry the required mentions itself, not just
+// the surrounding notes: count occurrences across the four "- Text:" lines
+// and require at least four of each required token (one per post).
+const textLines = postTexts
+  .split("\n")
+  .filter((line) => line.trimStart().startsWith("- Text:"));
+
+if (textLines.length !== 4) {
+  fail(`expected exactly 4 post text lines in POST_TEXTS.md, found ${textLines.length}`);
+}
+
+function countOccurrences(haystack, needle) {
+  return haystack.split(needle).length - 1;
+}
+
+for (const token of ["@makefunai", "make.fun"]) {
+  const total = textLines.reduce(
+    (sum, line) => sum + countOccurrences(line, token),
+    0,
+  );
+  if (total < 4) {
+    fail(
+      `post texts must contain "${token}" at least 4 times (once per post), found ${total}`,
+    );
+  }
+  for (const [index, line] of textLines.entries()) {
+    if (!line.includes(token)) {
+      fail(`post text ${index + 1} is missing "${token}"`);
+    }
+  }
+}
+
 console.log(
   `OK: 4 unique @Arifegy2 quote posts verified for make.fun Boost-X 20261216 ` +
     `(play code ${PLAY_CODE}, ${POOL_POST_IDS.length} pool posts, floor ${FLOOR_POST_ID}).`,
