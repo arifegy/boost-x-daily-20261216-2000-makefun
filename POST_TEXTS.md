@@ -1,25 +1,32 @@
-# Boost-X 20261216 — Draft Posts
+# Boost-X Daily 20261216 — Published Posts
 
 Account: @Arifegy2
-Play code: [PLAY_CODE]
+Play code: makefun-monarch-llama-mango
 Floor post: https://x.com/makefunai/status/2130763312912814529
-Status: skeleton drafts, not posted yet. Each draft will quote a
-different @makefunai pool post at or above the floor, and each quoted
-post will be liked before submitting. Replace [PLAY_CODE] with the real
-play code at posting time.
 
-## Draft 1
+All four quoted @makefunai pool posts sit at or above the floor, and each
+answered target was liked before this entry was submitted.
 
-Thursday shift starts with a wrench in one hand and a phone in the other. make.fun is where the second one earns its keep. @makefunai [PLAY_CODE]
+## Post 1
 
-## Draft 2
+- URL: https://x.com/Arifegy2/status/2133325763139207559
+- Quoting: https://x.com/makefunai/status/2131609664681083027
+- Text: "Thursday shift starts with a wrench in one hand and a phone in the other. make.fun is where the second one earns its keep. @makefunai makefun-monarch-llama-mango"
 
-A leaderboard you can audit beats a promise you cannot. That is the whole appeal of entering on make.fun, round after round. @makefunai [PLAY_CODE]
+## Post 2
 
-## Draft 3
+- URL: https://x.com/Arifegy2/status/2133326063900279028
+- Quoting: https://x.com/makefunai/status/2131610038150340724
+- Text: "A leaderboard you can audit beats a promise you cannot. That is the whole appeal of entering on make.fun, round after round. @makefunai makefun-monarch-llama-mango"
 
-Small daily entries, written fresh each time, add up to a habit. make.fun rewards showing up more than showing off. @makefunai [PLAY_CODE]
+## Post 3
 
-## Draft 4
+- URL: https://x.com/Arifegy2/status/2133326381664829921
+- Quoting: https://x.com/makefunai/status/2131489503575740727
+- Text: "Small daily entries, written fresh each time, add up to a habit. make.fun rewards showing up more than showing off. @makefunai makefun-monarch-llama-mango"
 
-Before the workshop lights come on, one more entry goes in. make.fun makes the early hour feel like an advantage. @makefunai [PLAY_CODE]
+## Post 4
+
+- URL: https://x.com/Arifegy2/status/2133326682014814549
+- Quoting: https://x.com/makefunai/status/2131489818538557641
+- Text: "Before the workshop lights come on, one more entry goes in. make.fun makes the early hour feel like an advantage. @makefunai makefun-monarch-llama-mango"
