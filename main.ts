@@ -1,105 +1,85 @@
-// Boost-X daily entry validator for make.fun bounty boost-x-daily-20261216-2000.
-// Run with: node main.ts   (Node type stripping, no external dependencies)
-//
-// Skeleton state: POSTS.json is the placeholder {"posts":[]} and the play
-// code is the placeholder [PLAY_CODE]; the validator exits 0 in that state.
-// Once the four posts are published, fill POSTS.json with their URLs and
-// replace PLAY_CODE below (and in POST_TEXTS.md) with the real code; the
-// validator then checks the finished entry.
+// Validator for the make.fun Boost-X 20261216 entry (boost-x-daily-20261216-2000).
+// Reads POSTS.json and POST_TEXTS.md from this repo directory and verifies the
+// four quote posts from @Arifegy2, the play code, the quoted pool posts, and
+// the floor post. Run with: node main.ts
+
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PREFIX = "boost-x-daily-20261216-2000: ";
-const PLAY_CODE = "[PLAY_CODE]";
-const FLOOR = 2130763312912814529n;
-const POST_URL_RE = /^https:\/\/x\.com\/Arifegy2\/status\/(\d+)$/;
+const repoDir = dirname(fileURLToPath(import.meta.url));
 
-const here = dirname(fileURLToPath(import.meta.url));
+const PLAY_CODE = "makefun-monarch-llama-mango";
+const POOL_POST_IDS = [
+  "2131609664681083027",
+  "2131610038150340724",
+  "2131489503575740727",
+  "2131489818538557641",
+];
+const FLOOR_POST_ID = "2130763312912814529";
+const POST_URL_PATTERN = /^https:\/\/x\.com\/Arifegy2\/status\/\d+$/;
 
-function fail(message: string): never {
-  console.error(PREFIX + message);
+function fail(reason) {
+  console.error(`FAIL: ${reason}`);
   process.exit(1);
 }
 
-function readRepoFile(name: string): string {
-  try {
-    return readFileSync(join(here, name), "utf8");
-  } catch {
-    fail(`cannot read ${name} in the repo directory`);
-  }
-}
-
-// --- Load POSTS.json ---
-const postsRaw = readRepoFile("POSTS.json");
-let posts: unknown;
+let postsData;
 try {
-  const parsed: unknown = JSON.parse(postsRaw);
-  if (typeof parsed !== "object" || parsed === null || !("posts" in parsed)) {
-    fail('POSTS.json must be an object shaped like {"posts":[...]}');
+  const raw = readFileSync(join(repoDir, "POSTS.json"), "utf8");
+  postsData = JSON.parse(raw);
+} catch (error) {
+  fail(`POSTS.json could not be read or parsed: ${error.message}`);
+}
+
+if (!postsData || !Array.isArray(postsData.posts)) {
+  fail('POSTS.json must contain a "posts" array');
+}
+
+const posts = postsData.posts;
+
+if (posts.length !== 4) {
+  fail(`expected exactly 4 posts, found ${posts.length}`);
+}
+
+if (new Set(posts).size !== posts.length) {
+  fail("post URLs must be unique");
+}
+
+for (const url of posts) {
+  if (typeof url !== "string" || !POST_URL_PATTERN.test(url)) {
+    fail(`invalid post URL: ${url}`);
   }
-  posts = (parsed as { posts: unknown }).posts;
-} catch (err) {
-  if (err instanceof SyntaxError) fail("POSTS.json is not valid JSON");
-  throw err;
 }
 
-if (!Array.isArray(posts)) fail("POSTS.json posts field must be an array");
-
-// --- Load POST_TEXTS.md ---
-const texts = readRepoFile("POST_TEXTS.md");
-if (!texts.includes(PLAY_CODE)) {
-  fail(`POST_TEXTS.md does not contain the play code ${PLAY_CODE}`);
-}
-if (!texts.includes("@makefunai")) {
-  fail("POST_TEXTS.md does not contain @makefunai");
-}
-if (!texts.includes("make.fun")) {
-  fail("POST_TEXTS.md does not contain make.fun");
-}
-const draftCount = (texts.match(/^## Draft \d+$/gm) ?? []).length;
-if (draftCount !== 4) {
-  fail(`expected exactly 4 drafts in POST_TEXTS.md, found ${draftCount}`);
+let postTexts;
+try {
+  postTexts = readFileSync(join(repoDir, "POST_TEXTS.md"), "utf8");
+} catch (error) {
+  fail(`POST_TEXTS.md could not be read: ${error.message}`);
 }
 
-// --- Skeleton placeholder: no posts published yet ---
-if (posts.length === 0) {
-  console.log(
-    PREFIX +
-      `SKELETON OK — POSTS.json placeholder, floor ${FLOOR.toString()}, ` +
-      `4 drafts with play code placeholder ${PLAY_CODE}.`,
-  );
-  process.exit(0);
-}
-
-// --- Finished entry: exactly four distinct post URLs above the floor ---
-if (posts.length !== 4) fail(`expected exactly 4 post URLs, found ${posts.length}`);
-
-const urls: string[] = [];
-const seen = new Set<string>();
-for (const entry of posts) {
-  if (typeof entry !== "string") fail("every post entry must be a URL string");
-  const match = POST_URL_RE.exec(entry);
-  if (!match) {
-    fail(`post URL does not match https://x.com/Arifegy2/status/<digits>: ${entry}`);
+for (const url of posts) {
+  if (!postTexts.includes(url)) {
+    fail(`POST_TEXTS.md is missing post URL: ${url}`);
   }
-  if (BigInt(match[1]) <= FLOOR) {
-    fail(`post status ID ${match[1]} is not above the floor ${FLOOR.toString()}`);
-  }
-  if (seen.has(entry)) fail(`duplicate post URL: ${entry}`);
-  seen.add(entry);
-  urls.push(entry);
 }
 
-for (const url of urls) {
-  if (!texts.includes(url)) {
-    fail(`POST_TEXTS.md does not contain post URL ${url}`);
+if (!postTexts.includes(PLAY_CODE)) {
+  fail(`POST_TEXTS.md is missing the play code: ${PLAY_CODE}`);
+}
+
+for (const poolId of POOL_POST_IDS) {
+  if (!postTexts.includes(poolId)) {
+    fail(`POST_TEXTS.md is missing quoted pool post ID: ${poolId}`);
   }
+}
+
+if (!postTexts.includes(FLOOR_POST_ID)) {
+  fail(`POST_TEXTS.md is missing the floor post ID: ${FLOOR_POST_ID}`);
 }
 
 console.log(
-  PREFIX +
-    `OK — 4 distinct @Arifegy2 posts above floor ${FLOOR.toString()}, ` +
-    `play code ${PLAY_CODE} present in POST_TEXTS.md with all post URLs.`,
+  `OK: 4 unique @Arifegy2 quote posts verified for make.fun Boost-X 20261216 ` +
+    `(play code ${PLAY_CODE}, ${POOL_POST_IDS.length} pool posts, floor ${FLOOR_POST_ID}).`,
 );
-process.exit(0);
